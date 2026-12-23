@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Memory Hub｜完整版</title>
+<style>
+:root{--outer:#090c12;--bg:#141a28;--task:#202a3b;--panel:#1c2638;--border:#374358;--text:#eaf0fc;--muted:#abb7cb;--accent:#a48dff;--track:#3a4459;--fill:#87d5e6;--highlight:#363153}
+*{box-sizing:border-box}body{margin:0;background:var(--outer);color:var(--text);font-family:"Microsoft JhengHei",system-ui,sans-serif}
+#app{max-width:1100px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}
+#clock{font-size:30px;font-weight:700}#weather{color:#ebd9a4;font-size:14px}
+.banner{border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px}
+.demo-banner{background:#3a3418;border:1px solid #a68a2e}.real-banner{background:#173a26;border:1px solid #2e7d4f}
+.warn{color:#ffd54d;font-weight:600}
+.layout{display:grid;grid-template-columns:1fr 92px;gap:14px}
+@media(max-width:640px){.layout{grid-template-columns:1fr 68px}}
+.card{background:var(--task);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+.panel{background:var(--panel);border:1px solid #303a50;border-radius:18px;padding:16px;min-height:420px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.badge{display:inline-block;background:var(--highlight);border:1px solid #7a68b9;color:#d5c9ff;border-radius:11px;padding:3px 12px;font-size:13px;font-weight:700}
+.progress{height:9px;background:var(--track);border-radius:5px;margin:14px 0 8px}.progress>div{height:100%;background:var(--fill);border-radius:5px;transition:width .4s}
+nav{display:flex;flex-direction:column;gap:12px}
+nav button{background:var(--task);border:1px solid var(--border);color:var(--text);border-radius:13px;padding:16px 4px;cursor:pointer;font-size:14px}
+nav button.active{background:var(--highlight);border-color:var(--accent)}
+nav .sym{font-size:26px;display:block;margin-bottom:6px}
+#charArea{text-align:center;padding:10px;background-size:cover;background-position:center;border-radius:14px}
+#charImg{max-width:88%;max-height:380px;object-fit:contain}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+.zoombar{display:inline-flex;gap:6px;background:#29354c;border:1px solid #465573;border-radius:10px;padding:4px 8px;align-items:center}
+button,input,select,textarea{background:#141c2c;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px}
+button{cursor:pointer}button.primary{background:var(--highlight);border-color:var(--accent)}
+button.danger{border-color:#a33}input,select,textarea{width:100%;margin:4px 0 10px}
+label{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.item{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:rgba(20,26,40,.6)}
+.diff-old{background:#3a1a1a;padding:8px;border-radius:8px;white-space:pre-wrap}
+.diff-new{background:#173a26;padding:8px;border-radius:8px;white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#30283f;border:1px solid #826fbd;color:#f6e9ff;border-radius:9px;padding:10px 18px;display:none;z-index:9;max-width:90vw}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:12px}
+.devbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.devbar button.active{background:var(--highlight);border-color:var(--accent)}
+h2{margin:4px 0 12px}h3{margin:14px 0 8px}.muted{color:var(--muted);font-size:13px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700}
+</style></head><body><div id="app">
+<header><div id="clock">--:--</div><div id="weather">天氣載入中</div></header>
+<div id="modeBanner" class="banner demo-banner"></div>
+<details class="card" open><summary>📖 如何使用</summary>
+<p>1. <b>首頁</b>看目前 AI 任務狀態與角色；右側選單切換任務／記憶／審核／設定。<br>
+2. <b>任務</b>新增各 AI（Claude／Codex／Grok…）的任務、推進階段，首頁任務卡會自動顯示進行中任務。<br>
+3. <b>記憶</b>是不同 AI 共用的本地知識庫，可搜尋、分類、看版本歷史。<br>
+4. <b>審核</b>處理 AI 提出的知識修改提案，看差異後批准（真的套用）或駁回。<br>
+5. <b>設定</b>可關示範資料、換人物/背景圖、調字體與縮放、備份匯出入。<br>
+6. AI 摘要需自備 Anthropic 金鑰（下方設定區填入）；沒填會回示範摘要並明示。</p></details>
+<div class="layout"><main id="main"></main>
+<nav id="nav"></nav></div>
+<footer>v0.5 完整網頁版｜原版 Tkinter 功能全實作，資料存本機 SQLite
+<div class="devbar" id="devbar" style="margin-top:8px"></div></footer>
+</div><div id="toast"></div>
+<script>
+let S=null,page='首頁',mode='running';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function key(){return localStorage.getItem('mh_anthropic_key')||''}
+async function api(path,opt={}){opt.headers={...(opt.headers||{}),'Content-Type':'application/json'};
+  if(key())opt.headers['X-Anthropic-Api-Key']=key();
+  const r=await fetch(path,opt);const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+const post=(p,b)=>api(p,{method:'POST',body:JSON.stringify(b||{})});
+const PAGES=[['首頁','⌂'],['任務','☷'],['記憶','▤'],['審核','✓'],['設定','⚙']];
+const MODES=[['idle','待機'],['running','執行中'],['complete','已完成'],['approval','待審核'],['error','錯誤']];
+const STATUS={idle:'待機',running:'執行中',complete:'已回報完成',approval:'待審核',waiting_permission:'等待授權',error:'錯誤',disconnected:'已斷線',review_passed:'驗收通過',memory_syncing:'記憶同步中'};
+function renderNav(){$('#nav').innerHTML=PAGES.map(([n,s])=>`<button class="${page===n?'active':''}" onclick="go('${n}')"><span class="sym">${s}</span>${n}</button>`).join('');
+  $('#devbar').style.display=S.show_dev_buttons?'flex':'none';
+  $('#devbar').innerHTML=MODES.map(([k,l])=>`<button class="${mode===k?'active':''}" onclick="setMode('${k}')">${l}</button>`).join('')+(S.show_demo?'':'<span class="muted">（示範資料已關，模式按鈕僅切換角色狀態圖）</span>')}
+async function go(p){page=p;renderNav();await render()}
+async function setMode(m){mode=m;renderNav();if(page==='首頁')await render()}
+function banner(){$('#modeBanner').className='banner '+(S.show_demo?'demo-banner':'real-banner');
+  $('#modeBanner').innerHTML=S.show_demo?'🧪 示範資料開啟：任務卡為示範事件，未連接真實 AI。可到「設定」關閉示範資料，改顯示本機真實任務。'
+  :'✅ 真實模式：顯示本機 SQLite 任務與記憶資料。AI 回報完成 ≠ 獨立驗收通過。'}
+function placeholderSVG(){return `<svg class="bob" width="180" height="260" viewBox="0 0 180 260"><ellipse cx="90" cy="70" rx="52" ry="56" fill="#8292b3" stroke="#b8c5df"/><rect x="34" y="122" width="112" height="128" rx="44" fill="#627494" stroke="#abb9d4"/><ellipse cx="72" cy="68" rx="5" ry="7" fill="#293248"/><ellipse cx="108" cy="68" rx="5" ry="7" fill="#293248"/></svg>`}
+async function renderHome(){
+  const h=await api('/api/home?mode='+mode);const d=h.data;
+  const stateImg=(S.state_images||{})[d.status]||S.character_image;
+  document.body.style.backgroundImage=S.system_bg_image?`url(${S.system_bg_image})`:'';
+  document.body.style.backgroundSize='cover';
+  $('#main').innerHTML=`
+  <section class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(d.title)}</b><span class="badge">${esc(d.status_label||STATUS[d.status]||d.status)}</span></div>
+  <p>${esc(d.task)}</p><div class="progress"><div style="width:${Math.min(100,Math.max(0,d.progress||0))}%"></div></div>
+  <div class="muted">${esc(d.phase)}｜進度 ${d.progress||0}%</div></section>
+  <section class="panel" id="charPanel">
+    <div class="row" style="justify-content:flex-end"><span class="zoombar">
+    <button onclick="zoom(-0.1)">−</button><button onclick="zoomReset()">${Math.round(S.character_scale*100)}%</button><button onclick="zoom(0.1)">+</button></span></div>
+    <div id="charArea">${stateImg?`<img id="charImg" class="bob" src="${esc(stateImg)}" style="transform:scale(${S.character_scale})">`:placeholderSVG()}
+    <h2>2D 角色顯示區</h2><div class="muted">${esc(d.activity)}${stateImg?'':'｜幾何佔位圖，非正式角色，可在設定上傳人物圖'}</div></div>
+  </section>`;
+  if(S.character_bg_image)$('#charPanel').style.backgroundImage=`url(${S.character_bg_image})`;
+  $('#charPanel').addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?0.1:-0.1)},{passive:false});
+}
+async function zoom(delta){S.character_scale=Math.round(Math.min(1.8,Math.max(0.6,S.character_scale+delta))*100)/100;
+  await post('/api/settings',{character_scale:S.character_scale});renderHome()}
+async function zoomReset(){S.character_scale=1;await post('/api/settings',{character_scale:1});renderHome()}
+async function renderTasks(){
+  const ai=$('#f_ai')?.value||'',st=$('#f_status')?.value||'';
+  const tasks=await api(`/api/tasks?ai=${encodeURIComponent(ai)}&status=${encodeURIComponent(st)}`);
+  $('#main').innerHTML=`<section class="panel"><h2>任務</h2>
+  <div class="row"><input id="f_ai" placeholder="篩選 AI（如 Codex）" value="${esc(ai)}" style="width:180px">
+  <select id="f_status" style="width:160px"><option value="">全部狀態</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${st===k?'selected':''}>${v}</option>`).join('')}</select>
+  <button onclick="renderTasks()">篩選</button></div>
+  ${tasks.length?tasks.map(t=>`<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(t.title)}</b><span class="badge">${STATUS[t.status]||t.status}</span></div>
+    <div class="muted">${esc(t.ai)}｜${esc(t.task)}</div>
+    <div class="progress"><div style="width:${t.progress||0}%"></div></div>
+    <div class="muted">${esc(t.phase)}（${t.phase_current}/${t.phase_total} 階段，${t.progress}%）</div>
+    <div class="row" style="margin-top:8px"><button onclick="advance(${t.id})">推進階段</button>
+    <select onchange="setTaskStatus(${t.id},this.value)" style="width:150px">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${t.status===k?'selected':''}>${v}</option>`).join('')}</select>
+    <button onclick="showEvents(${t.id})">執行歷史</button><button class="danger" onclick="delTask(${t.id})">刪除</button></div>
+    <div id="ev_${t.id}"></div></div>`).join(''):'<p class="muted">尚無任務，新增第一個吧。</p>'}
+  <h3>新增任務</h3><div class="grid2"><div><label>標題</label><input id="t_title"></div>
+  <div><label>AI（Claude/Codex/Grok…）</label><input id="t_ai"></div></div>
+  <label>任務內容</label><input id="t_task"><div class="grid2">
+  <div><label>目前階段</label><input id="t_pc" type="number" value="0"></div>
+  <div><label>總階段</label><input id="t_pt" type="number" value="5"></div></div>
+  <button class="primary" onclick="addTask()">新增任務</button></section>`;
+}
+async function addTask(){await post('/api/tasks',{title:$('#t_title').value,ai:$('#t_ai').value,task:$('#t_task').value,
+  phase_current:+$('#t_pc').value,phase_total:+$('#t_pt').value,status:'running',
+  phase:`目前第 ${$('#t_pc').value} / ${$('#t_pt').value} 階段`,activity:'工作動畫示意'});toast('任務已新增');renderTasks()}
+async function advance(id){await post(`/api/tasks/${id}/advance`);toast('已推進階段');renderTasks()}
+async function setTaskStatus(id,v){await post(`/api/tasks/${id}/update`,{status:v});toast('狀態已更新');renderTasks()}
+async function delTask(id){if(confirm('刪除此任務？')){await post(`/api/tasks/${id}/delete`);renderTasks()}}
+async function showEvents(id){const ev=await api(`/api/tasks/${id}/events`);
+  $('#ev_'+id).innerHTML=ev.length?ev.map(e=>`<div class="muted">${new Date(e.created_at*1000).toLocaleString()}｜${esc(e.event)} ${esc(e.detail)}</div>`).join(''):'<div class="muted">無歷史</div>'}
+async function renderMemory(){
+  const q=$('#m_q')?.value||'',cat=$('#m_cat')?.value||'';
+  const mems=await api(`/api/memories?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}`);
+  $('#main').innerHTML=`<section class="panel"><h2>記憶｜共享記憶庫</h2>
+  <div class="row"><input id="m_q" placeholder="搜尋標題/內容" value="${esc(q)}" style="width:200px">
+  <input id="m_cat" placeholder="分類" value="${esc(cat)}" style="width:120px"><button onclick="renderMemory()">搜尋</button>
+  <button onclick="summarize()">AI 摘要</button></div><div id="summary"></div>
+  ${mems.length?mems.map(m=>`<div class="item"><b>${esc(m.title)}</b> <span class="badge">${esc(m.category)}</span>
+    <span class="muted">v${m.version}｜${esc(m.author)}｜來源：${esc(m.source)}｜${new Date(m.updated_at*1000).toLocaleString()}</span>
+    <p style="white-space:pre-wrap">${esc(m.content)}</p>
+    <div class="row"><button onclick="editMem(${m.id})">編輯</button><button onclick="showVersions(${m.id})">版本歷史</button>
+    <button onclick="propose(${m.id})">提出修改提案</button><button class="danger" onclick="delMem(${m.id})">刪除</button></div>
+    <div id="ver_${m.id}"></div></div>`).join(''):'<p class="muted">查無記憶。</p>'}
+  <h3>新增記憶</h3><div class="grid2"><div><label>標題</label><input id="n_title"></div>
+  <div><label>分類</label><input id="n_cat" value="一般"></div></div>
+  <label>內容</label><textarea id="n_content" rows="3"></textarea>
+  <div class="grid2"><div><label>來源</label><input id="n_source"></div><div><label>作者/AI</label><input id="n_author"></div></div>
+  <button class="primary" onclick="addMem()">新增記憶</button></section>`;
+  window._mems=mems;
+}
+async function addMem(){await post('/api/memories',{title:$('#n_title').value,content:$('#n_content').value,category:$('#n_cat').value,source:$('#n_source').value,author:$('#n_author').value});toast('記憶已新增');renderMemory()}
+async function delMem(id){if(confirm('刪除此記憶？')){await post(`/api/memories/${id}/delete`);renderMemory()}}
+async function editMem(id){const m=_mems.find(x=>x.id===id);const c=prompt('編輯內容（舊版會存入版本歷史）',m.content);
+  if(c!==null){await post(`/api/memories/${id}/update`,{content:c});toast('已更新，版本 +1');renderMemory()}}
+async function showVersions(id){const v=await api(`/api/memories/${id}/versions`);
+  $('#ver_'+id).innerHTML=v.length?v.map(x=>`<div class="muted">v${x.version}｜${new Date(x.created_at*1000).toLocaleString()}｜${esc(x.content)}</div>`).join(''):'<div class="muted">尚無舊版本</div>'}
+async function propose(id){const m=_mems.find(x=>x.id===id);const c=prompt('提出修改提案（需到審核頁批准才套用）',m.content);
+  if(c!==null){await post('/api/proposals',{action:'update',memory_id:id,title:m.title,new_content:c,category:m.category,proposer:'使用者'});toast('提案已送審核')}}
+async function summarize(){try{const d=await post('/api/ai/summarize');
+  $('#summary').innerHTML=`<div class="item">${d.demo?'<span class="warn">示範摘要（未填金鑰）</span><br>':''}${esc(d.summary)}</div>`}
+  catch(e){toast(e.message)}}
+async function renderReview(){
+  const pending=await api('/api/proposals?status=pending');const done=await api('/api/proposals?status=all');
+  $('#main').innerHTML=`<section class="panel"><h2>審核｜人工審核</h2>
+  <p class="muted">提醒：批准會真的套用到記憶庫，不只是改畫面文字。AI 回報完成 ≠ 驗收通過。</p>
+  ${pending.length?pending.map(p=>`<div class="item"><b>${esc(p.title)}</b> <span class="badge">${p.action}</span>
+    <span class="muted">提案者：${esc(p.proposer)}｜理由：${esc(p.reason)}</span>
+    <label>修改前</label><div class="diff-old">${esc(p.old_content||'（新增）')}</div>
+    <label>修改後</label><div class="diff-new">${esc(p.new_content)}</div>
+    <div class="row" style="margin-top:8px"><button class="primary" onclick="decide(${p.id},'approve')">批准並套用</button>
+    <button class="danger" onclick="decide(${p.id},'reject')">駁回</button></div></div>`).join(''):'<p class="muted">目前沒有待審核提案。</p>'}
+  <h3>新增提案</h3><div class="grid2"><div><label>標題</label><input id="p_title"></div>
+  <div><label>提案者/AI</label><input id="p_by"></div></div>
+  <label>新內容</label><textarea id="p_content" rows="3"></textarea>
+  <label>理由</label><input id="p_reason">
+  <button class="primary" onclick="addProposal()">送出新增知識提案</button>
+  <h3>審核歷史</h3>${done.filter(p=>p.status!=='pending').map(p=>`<div class="muted">${esc(p.title)}｜${p.status==='approved'?'已批准':'已駁回'}｜${new Date((p.decided_at||p.created_at)*1000).toLocaleString()}</div>`).join('')||'<div class="muted">尚無</div>'}
+  </section>`;
+}
+async function decide(id,act){await post(`/api/proposals/${id}/${act}`);toast(act==='approve'?'已批准並套用到記憶庫':'已駁回');renderReview()}
+async function addProposal(){await post('/api/proposals',{action:'create',title:$('#p_title').value,new_content:$('#p_content').value,proposer:$('#p_by').value,reason:$('#p_reason').value});toast('提案已送出');renderReview()}
+function uploadBtn(label,field){return `<div><label>${label}</label><input type="file" accept="image/*" onchange="uploadImg(this,'${field}')"></div>`}
+async function renderSettings(){
+  $('#main').innerHTML=`<section class="panel"><h2>設定</h2><h3>開發與顯示設定</h3>
+  <div class="row"><button onclick="toggleSet('show_demo')">示範資料：${S.show_demo?'開啟':'關閉'}</button>
+  <button onclick="toggleSet('show_dev_buttons')">測試按鈕：${S.show_dev_buttons?'顯示':'隱藏'}</button></div>
+  <div class="row" style="margin-top:10px"><button onclick="fontScale(-0.1)">字體縮小 −</button>
+  <button onclick="fontScale(0.1)">字體放大 ＋</button><span class="muted">目前字體：${esc(S.font_family)} / ${S.font_scale.toFixed(1)} 倍</span></div>
+  <label>字體名稱（需為電腦已安裝字型）</label><div class="row"><input id="fontName" value="${esc(S.font_family)}" style="width:220px">
+  <button onclick="saveFont()">修改字體名稱</button></div>
+  <h3>人物與背景圖片</h3><div class="grid2">
+  ${uploadBtn('選擇人物 PNG（透明圖優先）','character_image')}
+  ${uploadBtn('人物背景圖片','character_bg_image')}
+  ${uploadBtn('系統背景圖片','system_bg_image')}
+  ${['idle','running','complete','approval','error'].map(m=>uploadBtn('狀態圖：'+STATUS[m],'state:'+m)).join('')}
+  </div><button class="danger" onclick="clearImages()">清除所有自訂圖片</button>
+  <h3>天氣位置（關示範資料後用 Open-Meteo 真實天氣）</h3><div class="grid2">
+  <div><label>城市名</label><input id="w_city" value="${esc(S.weather_city)}"></div>
+  <div><label>緯度 / 經度</label><div class="row"><input id="w_lat" value="${S.weather_lat}" style="width:110px"><input id="w_lon" value="${S.weather_lon}" style="width:110px"></div></div></div>
+  <button onclick="saveWeather()">儲存天氣位置</button>
+  <h3>🔑 Anthropic API Key（AI 摘要用）</h3>
+  <p class="warn">金鑰只存在你自己的瀏覽器（localStorage），伺服器不儲存、不寫入資料庫；清除瀏覽器資料，金鑰就消失；共用電腦請勿儲存，用完務必按清除金鑰。本站沒有內建任何 API Key。</p>
+  <div class="row"><input id="apiKey" type="password" placeholder="sk-ant-..." value="${esc(key())}" style="width:280px">
+  <button onclick="toggleKey()">顯示/隱藏</button><button class="primary" onclick="saveKey()">儲存金鑰</button>
+  <button onclick="verifyKey()">測試連線</button><button class="danger" onclick="clearKey()">清除金鑰</button></div>
+  <h3>備份</h3><div class="row"><button onclick="exportData()">匯出 JSON 備份</button>
+  <label style="flex:0 0 auto">匯入<input type="file" accept=".json" onchange="importData(this)" style="width:200px"></label>
+  <button class="danger" onclick="resetData()">重置全部資料</button></div>
+  <p class="muted">設定變更會儲存到本機 SQLite。圖片建議 PNG；JPG 亦可。</p></section>`;
+}
+async function toggleSet(k){S[k]=!S[k];S=await post('/api/settings',{[k]:S[k]});banner();renderNav();renderSettings();loadWeather()}
+async function fontScale(d){S.font_scale=Math.round(Math.min(1.4,Math.max(0.8,S.font_scale+d))*10)/10;
+  S=await post('/api/settings',{font_scale:S.font_scale});applyFont();renderSettings()}
+function applyFont(){document.body.style.fontFamily=`"${S.font_family}",system-ui,sans-serif`;document.body.style.fontSize=(16*S.font_scale)+'px'}
+async function saveFont(){S=await post('/api/settings',{font_family:$('#fontName').value});applyFont();toast('字體已更新');renderSettings()}
+async function uploadImg(input,field){const f=input.files[0];if(!f)return;
+  const reader=new FileReader();reader.onload=async()=>{const d=await post('/api/upload',{name:f.name,data:reader.result});
+    if(field.startsWith('state:')){S.state_images[field.slice(6)]=d.url;S=await post('/api/settings',{state_images:S.state_images})}
+    else S=await post('/api/settings',{[field]:d.url});toast('圖片已上傳');renderSettings()};reader.readAsDataURL(f)}
+async function clearImages(){S=await post('/api/settings',{character_image:'',character_bg_image:'',system_bg_image:'',
+  state_images:{idle:'',running:'',complete:'',approval:'',error:''}});toast('已清除自訂圖片');renderSettings()}
+async function saveWeather(){S=await post('/api/settings',{weather_city:$('#w_city').value,weather_lat:+$('#w_lat').value,weather_lon:+$('#w_lon').value});toast('已儲存');loadWeather()}
+function toggleKey(){const i=$('#apiKey');i.type=i.type==='password'?'text':'password'}
+function saveKey(){localStorage.setItem('mh_anthropic_key',$('#apiKey').value.trim());toast('金鑰已存瀏覽器')}
+function clearKey(){localStorage.removeItem('mh_anthropic_key');$('#apiKey').value='';toast('金鑰已清除')}
+async function verifyKey(){saveKey();try{await post('/api/settings/verify');toast('金鑰連線成功')}catch(e){toast(e.message)}}
+async function exportData(){const d=await api('/api/export');const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='memory-hub-backup.json';a.click()}
+async function importData(input){const f=input.files[0];if(!f)return;const d=JSON.parse(await f.text());
+  await post('/api/import',d);toast('匯入完成');S=await api('/api/settings');banner();renderSettings()}
+async function resetData(){if(confirm('重置全部任務/記憶/提案/設定？')){await post('/api/reset');S=await api('/api/settings');banner();renderNav();renderSettings();toast('已重置')}}
+async function render(){banner();if(page==='首頁')await renderHome();else if(page==='任務')await renderTasks();
+  else if(page==='記憶')await renderMemory();else if(page==='審核')await renderReview();else await renderSettings()}
+async function loadWeather(){try{const w=await api('/api/weather');$('#weather').textContent=w.text}catch(e){$('#weather').textContent='天氣未連接'}}
+function tick(){$('#clock').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})}
+(async()=>{S=await api('/api/settings');applyFont();renderNav();tick();setInterval(tick,15000);loadWeather();await render()})();
+</script></body></html>

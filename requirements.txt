@@ -1,0 +1,4 @@
+# AI Memory Hub v2.0 選裝套件（建議都裝）
+# 安裝：py -m pip install -r requirements.txt
+Pillow>=9.1        # 照片縮放 / 透明 PNG / WEBP / GIF 動畫（必備）
+opencv-python>=4.5 # 影片播放 mp4 / webm / mov（沒裝時影片會顯示提示，不會崩潰）

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Memory Hub · 聊天室連線",
+  "version": "2.1",
+  "description": "將你授權的 AI 聊天室標題與可見的執行狀態顯示在本機 Memory Hub。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApWK+bQCyuMeqCN4TpzeRtEBsX+hl2kHVrDn7NkN8pp8YMlwVCI3piREKoZRzLU8N+PHQMtQBhPFeTfDlV1WQPrOOO3qGvbH7UVlZkMA0waikrgDmbWjJEYffnJV5GI/wGogm1p8b2KTAthITORUvhs7QRxSPqwj+TbgXxy+NECNEXs0BUpXGgGwEyL+WOWb15sJ445r0R2IsG7jGjt4eQ+sQgBzi6zYZ5DQuj4enpq7ruXQRw3dUpEh8ZqwSDWC/b28kdscRxlVhDpiuin2/+qHcqdRq1RhZyTFAXCXsa5IDTiyDQKYXTVWyVUTfzbGzakW4czZT5TCFC8xzNrp/mQIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://grok.com/*",
+    "https://gemini.google.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

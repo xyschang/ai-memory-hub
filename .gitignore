@@ -1,0 +1,22 @@
+# 個人資料與執行期產物，不進 git
+work/
+hub_memory.sqlite3
+hub_memory.sqlite3-wal
+hub_memory.sqlite3-shm
+AI_Memory_Hub_settings.json
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# 金鑰與憑證，絕不進 git
+.env
+.env.*
+*.pem
+*.key
+*.crt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
