@@ -8,6 +8,20 @@
 > 任務進度、審核核准/駁回。**本完整版才是正版 2.9 全部功能**，兩版分開打包、
 > 不要混用資料。
 
+## 📸 畫面截圖
+
+![工作室主畫面](screenshots/studio-main.svg)
+
+工作室主畫面：六位角色在場景中顯示任務狀態，右欄是 AI 任務監控與對話輸入。
+
+![瀏覽器擴充連接 Codex](screenshots/connect-codex.svg)
+
+瀏覽器擴充連接 Codex：在本機顯示 Codex 已開啟的聊天室標題與生成狀態，點「連接 Codex」開始監控。
+
+![任務頁 Codex 分頁](screenshots/tasks-codex.svg)
+
+任務頁監控 Codex 分頁狀態：列出已連接分頁與其狀態（截圖當下顯示「狀態未確認」，以實際連線結果為準）。
+
 ## 啟動
 
 Windows PowerShell（已在資料夾內可跳過 cd）：
